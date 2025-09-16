@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Super Fancy To-Do App</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      margin: 0;
+      padding: 20px;
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    body.dark {
+      background: #1e1e1e;
+      color: #ddd;
+    }
+    h1 {
+      text-align: center;
+      color: white;
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 25px;
+      border-radius: 15px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+      color: #fff;
+      transition: background 0.5s ease;
+    }
+    body.dark .container {
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .task-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], input[type="date"], select {
+      padding: 10px;
+      font-size: 14px;
+      border: none;
+      border-radius: 20px;
+      outline: none;
+      flex: 1;
+      min-width: 150px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.3s ease;
+    }
+    .add-btn {
+      background: #28a745;
+      color: white;
+    }
+    .add-btn:hover {
+      background: #218838;
+    }
+    .theme-btn {
+      background: #ffc107;
+      color: black;
+    }
+    .theme-btn:hover {
+      background: #e0a800;
+    }
+    h2 {
+      margin-top: 20px;
+      font-size: 1.3rem;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      padding-bottom: 5px;
+    }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.2);
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      transition: transform 0.3s ease;
+      animation: fadeIn 0.5s ease;
+    }
+    .task:hover {
+      transform: scale(1.02);
+    }
+    .completed {
+      text-decoration: line-through;
+      opacity: 0.7;
+      border-left: 5px solid #28a745;
+    }
+    .priority {
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-left: 5px;
+    }
+    .high { background: #dc3545; color: white; }
+    .medium { background: #ffc107; color: black; }
+    .low { background: #28a745; color: white; }
+    .task-actions {
+      display: none;
+    }
+    .task:hover .task-actions {
+      display: block;
+    }
+    .task-actions button {
+      margin-left: 5px;
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .delete-btn {background: #dc3545; color: white;}
+    .edit-btn {background: #17a2b8; color: white;}
+    .complete-btn {background: #007bff; color: white;}
+    .progress-container {
+      width: 100%;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      margin: 15px 0;
+      height: 20px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #28a745, #9face6);
+      border-radius: 20px;
+      transition: width 0.4s ease;
+    }
+    .search-filter {
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    .overdue {
+      border-left: 5px solid red;
+      background: rgba(255,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>✨ Super Fancy To-Do App ✨</h1>
+  <div class="container">
+    <div class="controls">
+      <button class="theme-btn" onclick="toggleTheme()">🌗 Toggle Theme</button>
+      <button onclick="startVoiceInput()">🎤 Speak Task</button>
+    </div>
+
+    <div class="task-input">
+      <input type="text" id="taskInput" placeholder="✍️ Add your task..." />
+      <input type="date" id="dueDate" />
+      <select id="priority">
+        <option value="low">🟢 Low</option>
+        <option value="medium">🟡 Medium</option>
+        <option value="high">🔴 High</option>
+      </select>
+      <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <div class="search-filter">
+      <input type="text" id="searchInput" placeholder="🔍 Search tasks...">
+      <select id="filter" onchange="renderTasks()">
+        <option value="all">All</option>
+        <option value="pending">Pending</option>
+        <option value="completed">Completed</option>
+        <option value="high">High Priority</option>
+        <option value="medium">Medium Priority</option>
+        <option value="low">Low Priority</option>
+      </select>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <p id="taskCounter"></p>
+
+    <h2>📝 Tasks</h2>
+    <div id="taskList"></div>
+  </div>
+
+  <!-- SortableJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    let darkMode = localStorage.getItem("darkMode") === "true";
+
+    if (darkMode) document.body.classList.add("dark");
+
+    function getTime() {
+      return new Date().toLocaleString();
+    }
+
+    function addTask() {
+      const text = document.getElementById("taskInput").value.trim();
+      const priority = document.getElementById("priority").value;
+      const dueDate = document.getElementById("dueDate").value;
+      if (!text) return;
+
+      tasks.push({
+        id: Date.now(),
+        text,
+        completed: false,
+        createdAt: getTime(),
+        completedAt: null,
+        priority,
+        dueDate
+      });
+
+      document.getElementById("taskInput").value = "";
+      document.getElementById("dueDate").value = "";
+      saveTasks();
+      renderTasks();
+    }
+
+    function toggleComplete(id) {
+      const task = tasks.find(t => t.id === id);
+      task.completed = !task.completed;
+      task.completedAt = task.completed ? getTime() : null;
+      saveTasks();
+      renderTasks();
+      if (task.completed) confetti();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    function editTask(id) {
+      const task = tasks.find(t => t.id === id);
+      const newText = prompt("✏️ Edit task:", task.text);
+      if (newText) {
+        task.text = newText.trim();
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      const filter = document.getElementById("filter").value;
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      list.innerHTML = "";
+
+      tasks.forEach(task => {
+        if (filter === "pending" && task.completed) return;
+        if (filter === "completed" && !task.completed) return;
+        if (["high","medium","low"].includes(filter) && task.priority !== filter) return;
+        if (!task.text.toLowerCase().includes(search)) return;
+
+        const div = document.createElement("div");
+        div.className = "task" + (task.completed ? " completed" : "");
+        if (task.dueDate && !task.completed && new Date(task.dueDate) < new Date()) {
+          div.classList.add("overdue");
+        }
+        div.innerHTML = `
+          <div>
+            <strong>${task.text}</strong>
+            <span class="priority ${task.priority}">${task.priority.toUpperCase()}</span><br>
+            <small>🕒 ${task.createdAt}</small>
+            ${task.dueDate ? `<small>📅 Due: ${task.dueDate}</small>` : ""}
+            ${task.completedAt ? `<small>✔️ ${task.completedAt}</small>` : ""}
+          </div>
+          <div class="task-actions">
+            <button class="edit-btn" onclick="editTask(${task.id})">Edit</button>
+            <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+            <button class="complete-btn" onclick="toggleComplete(${task.id})">
+              ${task.completed ? "Undo" : "Complete"}
+            </button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const completed = tasks.filter(t => t.completed).length;
+      const total = tasks.length;
+      const percent = total ? (completed / total) * 100 : 0;
+      document.getElementById("progressBar").style.width = percent + "%";
+      document.getElementById("taskCounter").innerText = `Progress: ${completed}/${total} ✅`;
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      darkMode = document.body.classList.contains("dark");
+      localStorage.setItem("darkMode", darkMode);
+    }
+
+    function startVoiceInput() {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = "en-US";
+      recognition.onresult = function(event) {
+        document.getElementById("taskInput").value = event.results[0][0].transcript;
+      };
+      recognition.start();
+    }
+
+    // Enable drag & drop
+    new Sortable(document.getElementById("taskList"), {
+      animation: 150,
+      onEnd: () => {
+        const newOrder = [];
+        document.querySelectorAll("#taskList .task").forEach(div => {
+          const text = div.querySelector("strong").innerText;
+          const task = tasks.find(t => t.text === text);
+          if (task) newOrder.push(task);
+        });
+        tasks = newOrder;
+        saveTasks();
+      }
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
